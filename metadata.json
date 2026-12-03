@@ -1,0 +1,6 @@
+{
+  "name": "PRism – AI Code Review & Bug Detection",
+  "description": "Developer dashboard for automated code review, static bug detection, pull request triage, rule configuration, and merge queue governance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

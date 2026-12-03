@@ -1,0 +1,37 @@
+{
+  "name": "esg-data-dashboard",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "[ -d node_modules/.bin ] || bun install || npm install",
+    "dev": "tsx server.ts",
+    "start": "NODE_ENV=production node server.ts",
+    "prebuild": "[ -d node_modules/.bin ] || bun install || npm install",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prelint": "[ -d node_modules/.bin ] || bun install || npm install",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/utils/findingsFilter.test.ts src/utils/reviewComparison.test.ts src/utils/githubConnectionState.test.ts src/utils/pullRequestWorkflow.test.ts src/utils/prMergeReadiness.test.ts src/utils/organizationInsights.test.ts server/geminiExplainer.test.ts server/reviewStore.test.ts server/postgresStore.test.ts server/organizationInsights.test.ts server/githubAuth.test.ts server/githubClient.test.ts server/prDifferential.e2e.test.ts server/developerApi.test.ts server/productionConfig.test.ts && python3 -m unittest backend/test_analyzer.py -v"
+  },
+  "dependencies": {
+    "@google/genai": "2.32.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "express": "^5.3.0",
+    "lucide-react": "^1.75.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^7.0.2"
+  }
+}

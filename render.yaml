@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: prism-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_TIMEOUT_MS
+        value: "60000"
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_APP_SLUG
+        sync: false
+      - key: GITHUB_TOKEN_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PRISM_WEBHOOK_SECRET_KEY
+        generateValue: true
+      - key: PG_POOL_MAX
+        value: "10"
+      # Optional (Recommended when Supabase pooler requires its custom CA):
+      # Download prod-ca-2021.crt from Supabase -> Project Settings -> Database -> SSL Configuration,
+      # base64-encode it (or escape newlines as \n), and set DATABASE_CA_CERT in Render Environment.
+      # Certificate verification stays enabled by default; do not set DATABASE_SSL_REJECT_UNAUTHORIZED=false.
+      # - key: DATABASE_CA_CERT
+      #   sync: false
+      # Optional comma-separated extra allowed HTTPS origins for OAuth/portal CSRF
+      # - key: PRISM_ALLOWED_ORIGINS
+      #   sync: false
