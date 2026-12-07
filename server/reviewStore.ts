@@ -767,7 +767,7 @@ export class ReviewStore {
       let adapter: PostgresDatabaseAdapter;
       try {
         adapter = options?.pgPool
-          ? new PostgresDatabaseAdapter(options.pgPool)
+          ? new PostgresDatabaseAdapter(options.pgPool, rawUrl || undefined)
           : new PostgresDatabaseAdapter({ databaseUrl: rawUrl, env });
       } catch (err) {
         const safeDetail = redactDatabaseUrlSecrets(
@@ -782,7 +782,12 @@ export class ReviewStore {
       }
 
       const store = new ReviewStore(adapter, env, rawUrl || undefined);
-      await store.ensureInitialized();
+      try {
+        await store.ensureInitialized();
+      } catch (err) {
+        await store.close().catch(() => {});
+        throw err;
+      }
       return store;
     }
 

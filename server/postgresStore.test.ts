@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import {
+  DEFAULT_RENDER_SUPABASE_CA_PATH,
   PostgresDatabaseAdapter,
   type PgClientLike,
   type PgPoolLike,
@@ -298,7 +299,7 @@ test('resolvePostgresSslConfig, stripSslModeParam, and redactDatabaseUrlSecrets 
   assert.deepEqual(b64Ssl, { rejectUnauthorized: true, ca: pemText });
 
   assert.equal(
-    stripSslModeParam('postgresql://user:pw@db.supabase.co:5432/postgres?sslmode=require&application_name=prism'),
+    stripSslModeParam('postgresql://user:pw@db.supabase.co:5432/postgres?sslmode=require&ssl=true&sslrootcert=/tmp/ca.crt&application_name=prism'),
     'postgresql://user:pw@db.supabase.co:5432/postgres?application_name=prism'
   );
 
@@ -722,6 +723,86 @@ test('PostgresDatabaseAdapter attaches pool.on(error) listener and logs only san
   } finally {
     console.error = origConsoleError;
     await adapter.close();
+  }
+});
+
+test('Production Supabase CA secret file (/etc/secrets/supabase-ca.crt) configures pg.Pool with strict TLS verification', async () => {
+  assert.equal(DEFAULT_RENDER_SUPABASE_CA_PATH, '/etc/secrets/supabase-ca.crt');
+
+  const dir = mkdtempSync(join(tmpdir(), 'prism-pg-ca-'));
+  const caPath = join(dir, 'supabase-ca.crt');
+  const pemText = '-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A\n-----END CERTIFICATE-----';
+  writeFileSync(caPath, `${pemText}\n`, 'utf8');
+
+  const rawDsn =
+    'postgresql://postgres.ref:SuperSecretPgPass@aws-0-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require';
+
+  try {
+    // 1. Auto-loaded via caFilePath (defaulting to /etc/secrets/supabase-ca.crt in production)
+    const sslFromSecretFile = resolvePostgresSslConfig(
+      rawDsn,
+      { NODE_ENV: 'production' },
+      { caFilePath: caPath }
+    );
+    assert.deepEqual(sslFromSecretFile, {
+      rejectUnauthorized: true,
+      ca: pemText,
+    });
+
+    // 2. Loaded via DATABASE_CA_CERT_PATH and never allows disabling verification when CA is configured
+    const sslFromEnvPath = resolvePostgresSslConfig(
+      'postgresql://postgres.ref:SuperSecretPgPass@aws-0-us-east-1.pooler.supabase.com:5432/postgres?sslmode=no-verify',
+      {
+        NODE_ENV: 'production',
+        DATABASE_CA_CERT_PATH: caPath,
+        DATABASE_SSL_REJECT_UNAUTHORIZED: 'false',
+      }
+    );
+    assert.deepEqual(sslFromEnvPath, {
+      rejectUnauthorized: true,
+      ca: pemText,
+    });
+
+    // 3. Actual PostgresDatabaseAdapter configures pg.Pool options.ssl and strips conflicting URL params
+    const realPoolAdapter = new PostgresDatabaseAdapter({
+      databaseUrl: rawDsn,
+      env: { NODE_ENV: 'production' },
+      caFilePath: caPath,
+    });
+    const internalPool = (realPoolAdapter as unknown as {
+      pool: { options?: { ssl?: unknown; connectionString?: string } };
+    }).pool;
+    assert.deepEqual(internalPool.options?.ssl, {
+      rejectUnauthorized: true,
+      ca: pemText,
+    });
+    assert.equal(
+      internalPool.options?.connectionString,
+      'postgresql://postgres.ref:SuperSecretPgPass@aws-0-us-east-1.pooler.supabase.com:5432/postgres'
+    );
+    await realPoolAdapter.close();
+
+    // 4. Malformed or missing CA cert fails closed without exposing secrets
+    const invalidCaPath = join(dir, 'invalid-ca.crt');
+    writeFileSync(invalidCaPath, 'NOT_A_VALID_CERTIFICATE', 'utf8');
+    assert.throws(
+      () =>
+        resolvePostgresSslConfig(
+          rawDsn,
+          { NODE_ENV: 'production', DATABASE_CA_CERT_PATH: invalidCaPath }
+        ),
+      /not valid PEM content/
+    );
+    assert.throws(
+      () =>
+        resolvePostgresSslConfig(
+          rawDsn,
+          { NODE_ENV: 'production', DATABASE_CA_CERT_PATH: join(dir, 'missing.crt') }
+        ),
+      /does not exist/
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

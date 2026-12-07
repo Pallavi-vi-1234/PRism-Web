@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { Pool, type PoolConfig, type QueryResult, type QueryResultRow } from 'pg';
@@ -124,9 +124,42 @@ export function translateSqliteParamsToPostgres(sql: string): string {
   return out;
 }
 
+export const DEFAULT_RENDER_SUPABASE_CA_PATH = '/etc/secrets/supabase-ca.crt';
+
+export interface ResolvePostgresSslOptions {
+  caFilePath?: string;
+}
+
+function decodeCaCertificateText(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error('PostgreSQL CA certificate is empty.');
+  }
+  const decoded = trimmed.includes('BEGIN CERTIFICATE')
+    ? trimmed.replace(/\\n/g, '\n')
+    : Buffer.from(trimmed, 'base64').toString('utf8').trim();
+  if (!decoded.includes('BEGIN CERTIFICATE')) {
+    throw new Error('PostgreSQL CA certificate is not valid PEM content.');
+  }
+  return decoded;
+}
+
+function readCaCertificateFile(filePath: string): string {
+  let raw: string;
+  try {
+    raw = readFileSync(filePath, 'utf8');
+  } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : 'READ_ERROR';
+    throw new Error(`Unable to read PostgreSQL CA certificate file (${code}).`);
+  }
+  return decodeCaCertificateText(raw);
+}
+
 export function resolvePostgresSslConfig(
   databaseUrl: string,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  options: ResolvePostgresSslOptions = {}
 ): PoolConfig['ssl'] {
   let hostname = '';
   let sslModeParam = '';
@@ -140,14 +173,42 @@ export function resolvePostgresSslConfig(
 
   const explicitReject = (env.DATABASE_SSL_REJECT_UNAUTHORIZED || '').trim().toLowerCase();
   const explicitCa = (env.DATABASE_CA_CERT || '').trim();
+  const explicitCaPath = (env.DATABASE_CA_CERT_PATH || '').trim();
+  const defaultCaPath = (options.caFilePath ?? DEFAULT_RENDER_SUPABASE_CA_PATH).trim();
   const isLocalHost =
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
     hostname === '::1' ||
     hostname === '[::1]';
 
-  if (sslModeParam === 'disable' || (isLocalHost && sslModeParam !== 'require' && sslModeParam !== 'verify-full' && !explicitCa)) {
+  let caText: string | undefined;
+  if (explicitCa) {
+    caText = decodeCaCertificateText(explicitCa);
+  } else if (explicitCaPath) {
+    if (!existsSync(explicitCaPath)) {
+      throw new Error('Configured DATABASE_CA_CERT_PATH file does not exist.');
+    }
+    caText = readCaCertificateFile(explicitCaPath);
+  } else if (
+    defaultCaPath &&
+    (env.NODE_ENV === 'production' || !isLocalHost || Boolean(options.caFilePath)) &&
+    existsSync(defaultCaPath)
+  ) {
+    caText = readCaCertificateFile(defaultCaPath);
+  }
+
+  if (
+    sslModeParam === 'disable' ||
+    (isLocalHost && sslModeParam !== 'require' && sslModeParam !== 'verify-full' && !caText)
+  ) {
     return undefined;
+  }
+
+  if (caText) {
+    return {
+      rejectUnauthorized: true,
+      ca: caText,
+    };
   }
 
   const rejectUnauthorized =
@@ -155,27 +216,20 @@ export function resolvePostgresSslConfig(
       ? false
       : true;
 
-  if (explicitCa) {
-    const caText = explicitCa.includes('BEGIN CERTIFICATE')
-      ? explicitCa.replace(/\\n/g, '\n')
-      : Buffer.from(explicitCa, 'base64').toString('utf8');
-    return {
-      rejectUnauthorized,
-      ca: caText,
-    };
-  }
-
   return { rejectUnauthorized };
 }
 
 export function stripSslModeParam(databaseUrl: string): string {
   try {
     const parsed = new URL(databaseUrl);
-    if (parsed.searchParams.has('sslmode')) {
-      parsed.searchParams.delete('sslmode');
-      return parsed.toString();
+    let changed = false;
+    for (const key of ['sslmode', 'ssl', 'sslrootcert', 'sslcert', 'sslkey', 'uselibpqcompat']) {
+      if (parsed.searchParams.has(key)) {
+        parsed.searchParams.delete(key);
+        changed = true;
+      }
     }
-    return databaseUrl;
+    return changed ? parsed.toString() : databaseUrl;
   } catch {
     return databaseUrl;
   }
@@ -282,7 +336,9 @@ export class PostgresDatabaseAdapter implements DatabaseAdapter {
   private readonly rawUrlToRedact?: string;
 
   constructor(
-    poolOrConfig: PgPoolLike | { databaseUrl: string; env?: NodeJS.ProcessEnv },
+    poolOrConfig:
+      | PgPoolLike
+      | { databaseUrl: string; env?: NodeJS.ProcessEnv; caFilePath?: string },
     rawUrlToRedact?: string
   ) {
     if ('query' in poolOrConfig && 'connect' in poolOrConfig && 'end' in poolOrConfig) {
@@ -291,7 +347,9 @@ export class PostgresDatabaseAdapter implements DatabaseAdapter {
     } else {
       const env = poolOrConfig.env ?? process.env;
       this.rawUrlToRedact = rawUrlToRedact ?? poolOrConfig.databaseUrl;
-      const ssl = resolvePostgresSslConfig(poolOrConfig.databaseUrl, env);
+      const ssl = resolvePostgresSslConfig(poolOrConfig.databaseUrl, env, {
+        caFilePath: poolOrConfig.caFilePath,
+      });
       const sanitizedConnectionString = stripSslModeParam(poolOrConfig.databaseUrl);
       const maxClients = Math.min(20, Math.max(2, Number(env.PG_POOL_MAX || 10) || 10));
       this.pool = new Pool({
