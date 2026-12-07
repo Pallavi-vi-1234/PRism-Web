@@ -26,14 +26,10 @@ This guide walks through deploying PRism as a standalone public web service on *
    - Copy the connection string URI and replace `[YOUR-PASSWORD]` with your database password.
 4. **TLS Certificate Verification (Required/Enabled by Default)**:
    - PRism keeps TLS certificate verification enabled (`rejectUnauthorized: true`) by default for all remote PostgreSQL hosts, including Supabase Session Pooler. Do **not** set `DATABASE_SSL_REJECT_UNAUTHORIZED=false` in production.
-   - If your Supabase Session Pooler connection requires Supabase's root CA (`SELF_SIGNED_CERT_IN_CHAIN`):
+   - If your Supabase Session Pooler connection requires Supabase's root CA (`self-signed certificate in certificate chain`):
      1. In Supabase Dashboard, open **Project Settings → Database → SSL Configuration** and click **Download SSL certificate** (saves `prod-ca-2021.crt`).
-     2. Convert `prod-ca-2021.crt` into a single-line value for Render:
-        - **Base64 (recommended)**:
-          - Linux/macOS: `base64 -w0 prod-ca-2021.crt` (macOS: `base64 -i prod-ca-2021.crt | tr -d '\n'`)
-          - PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("prod-ca-2021.crt"))`
-        - **Or escaped PEM**: replace line breaks in the `-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----` file with literal `\n`.
-     3. Add `DATABASE_CA_CERT` with that value under **Render → Service → Environment**. PRism automatically decodes base64 or escaped PEM and passes it as the trusted `ca` while keeping `rejectUnauthorized: true`.
+     2. **Option A (Render Secret File — Recommended)**: In **Render → Service → Environment → Secret Files**, add a secret file named `supabase-ca.crt` (mounted at `/etc/secrets/supabase-ca.crt`) containing the downloaded certificate PEM. PRism automatically reads `/etc/secrets/supabase-ca.crt` in production and configures `pg.Pool` with `{ rejectUnauthorized: true, ca }`.
+     3. **Option B (Environment Variable)**: Encode `prod-ca-2021.crt` as single-line base64 (`base64 -w0 prod-ca-2021.crt` or `[Convert]::ToBase64String([IO.File]::ReadAllBytes("prod-ca-2021.crt"))`) or `\n`-escaped PEM, and set it as `DATABASE_CA_CERT` (or specify a custom path with `DATABASE_CA_CERT_PATH`).
 
 ---
 

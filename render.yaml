@@ -3,7 +3,7 @@ services:
     name: prism-api
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /api/v1/health/ready
     envVars:
       - key: NODE_ENV
@@ -30,10 +30,9 @@ services:
         generateValue: true
       - key: PG_POOL_MAX
         value: "10"
-      # Optional (Recommended when Supabase pooler requires its custom CA):
-      # Download prod-ca-2021.crt from Supabase -> Project Settings -> Database -> SSL Configuration,
-      # base64-encode it (or escape newlines as \n), and set DATABASE_CA_CERT in Render Environment.
-      # Certificate verification stays enabled by default; do not set DATABASE_SSL_REJECT_UNAUTHORIZED=false.
+      # TLS Verification: PRism automatically trusts Render Secret File /etc/secrets/supabase-ca.crt
+      # when present (keep rejectUnauthorized enabled; do not set DATABASE_SSL_REJECT_UNAUTHORIZED=false).
+      # Alternatively, provide the certificate inline via DATABASE_CA_CERT or a custom path via DATABASE_CA_CERT_PATH.
       # - key: DATABASE_CA_CERT
       #   sync: false
       # Optional comma-separated extra allowed HTTPS origins for OAuth/portal CSRF
