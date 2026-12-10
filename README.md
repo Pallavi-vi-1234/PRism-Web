@@ -164,18 +164,21 @@ Security is an important part of PRism's design.
 
 ## Project Structure
 
-```text
-PRism-Web/
-├── backend/       # Python static analysis engine
-├── public/        # Public assets
-├── server/        # Backend services and integrations
-├── src/           # React frontend and application logic
-├── server.ts      # Express application entry point
-├── Dockerfile
-├── render.yaml
-├── .env.example
-└── package.json
-```
+Developer
+   |
+React + TypeScript Frontend
+   |
+Express Backend
+   |
+   +---- Python AST Analysis Engine
+   |
+   +---- Gemini AI Explanations
+   |
+   +---- GitHub Integration
+   |
+   +---- PostgreSQL / SQLite
+   |
+Review Results and Insights
 
 ## Future Improvements
 
