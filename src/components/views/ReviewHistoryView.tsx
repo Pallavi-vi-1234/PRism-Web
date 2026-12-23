@@ -70,50 +70,71 @@ export const ReviewHistoryView: React.FC<ReviewHistoryViewProps> = ({
   const [comparison, setComparison] = useState<ReviewComparisonResult | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(
-      async () => {
-        setLoading(true);
+  let cancelled = false;
+  const timer = setTimeout(
+    async () => {
+      setLoading(true);
+      setError(null);
+
+      const filters: ReviewHistoryFilters = {
+        q: search || undefined,
+        fileName: fileNameFilter || undefined,
+        dateFrom: dateFrom || undefined,
+        dateTo: dateTo || undefined,
+        severity: severityFilter,
+        language: langFilter,
+        status: statusFilter,
+        limit: 100,
+      };
+
+      const res = await fetchReviewHistory(filters);
+      if (cancelled) return;
+
+      if (res.ok) {
+        setReviews(res.reviews);
         setError(null);
-        const filters: ReviewHistoryFilters = {
-          q: search || undefined,
-          fileName: fileNameFilter || undefined,
-          dateFrom: dateFrom || undefined,
-          dateTo: dateTo || undefined,
-          severity: severityFilter,
-          language: langFilter,
-          status: statusFilter,
-          limit: 100,
-        };
-        const res = await fetchReviewHistory(filters);
-        if (cancelled) return;
-        if (res.ok) {
-          setReviews(res.reviews);
-          setError(null);
-        } else {
-          setError(res.message);
-        }
-        setLoading(false);
-      },
-      search || fileNameFilter ? 180 : 0
-    );
+      } else {
+        setError(res.message);
+      }
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [
-    search,
-    fileNameFilter,
-    dateFrom,
-    dateTo,
-    severityFilter,
-    langFilter,
-    statusFilter,
-    refreshSignal,
-    manualReloadCount,
-  ]);
+      setLoading(false);
+    },
+    search || fileNameFilter ? 180 : 0
+  );
 
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
+}, [
+  search,
+  fileNameFilter,
+  dateFrom,
+  dateTo,
+  severityFilter,
+  langFilter,
+  statusFilter,
+  refreshSignal,
+  manualReloadCount,
+]);
+
+useEffect(() => {
+  let cancelled = false;
+
+  const loadStorageHealth = async () => {
+    const health = await fetchBackendHealth();
+
+    if (!cancelled) {
+      setStorageHealth(health);
+    }
+  };
+
+  void loadStorageHealth();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
   const hasActiveFilters =
     Boolean(search.trim()) ||
     Boolean(fileNameFilter.trim()) ||
