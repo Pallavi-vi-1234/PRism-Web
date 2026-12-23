@@ -128,12 +128,15 @@ export function getApiEndpoints() {
   };
 }
 
+
 export async function fetchBackendHealth(): Promise<BackendHealth> {
   const { healthEndpoint } = getApiEndpoints();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
+
   try {
     const res = await fetch(healthEndpoint, { signal: controller.signal });
+
     if (!res.ok) {
       return {
         status: 'offline',
@@ -142,10 +145,16 @@ export async function fetchBackendHealth(): Promise<BackendHealth> {
         mode: 'offline',
         aiConfigured: false,
         persistenceReady: false,
+        storage: 'unavailable',
+        databaseReachable: false,
+        storageMode: 'unavailable',
+        ephemeralStorageWarning: false,
         githubOAuthConfigured: false,
       };
     }
+
     const data = (await res.json()) as Partial<BackendHealth>;
+
     return {
       status: data.status === 'ok' ? 'ok' : 'offline',
       engine: data.engine || 'Python 3.11 AST Engine',
@@ -159,6 +168,9 @@ export async function fetchBackendHealth(): Promise<BackendHealth> {
           : undefined,
       persistenceReady: Boolean(data.persistenceReady),
       storage: data.storage || 'unavailable',
+      databaseReachable: Boolean(data.databaseReachable),
+      storageMode: data.storageMode,
+      ephemeralStorageWarning: Boolean(data.ephemeralStorageWarning),
       githubOAuthConfigured: Boolean(data.githubOAuthConfigured),
     };
   } catch {
@@ -168,11 +180,18 @@ export async function fetchBackendHealth(): Promise<BackendHealth> {
       fastapiRunning: false,
       mode: 'offline',
       aiConfigured: false,
+      persistenceReady: false,
+      storage: 'unavailable',
+      databaseReachable: false,
+      storageMode: 'unavailable',
+      ephemeralStorageWarning: false,
+      githubOAuthConfigured: false,
     };
   } finally {
     clearTimeout(timer);
   }
 }
+
 
 export async function analyzeCodeWithBackend(
   payload: AnalyzeCodeRequest
