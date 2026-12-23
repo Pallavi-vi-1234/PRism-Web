@@ -187,21 +187,27 @@ useEffect(() => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-mono text-[#38BDF8]">
-            <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>SQLite Persistent Storage · Zero Demo Records</span>
-          </div>
-          <h2 className="font-display text-2xl font-bold text-slate-50">
-            Review History
-          </h2>
-          <p className="text-sm text-slate-400">
-            Persistent deterministic AST analysis runs and linked Gemini AI explanations saved in SQLite.
-          </p>
+  <div className="space-y-6">
+    {/* Header */}
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="space-y-1">
+        <div className="inline-flex items-center gap-2 text-xs font-mono text-[#38BDF8]">
+          <Database className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>
+            {storageHealth?.databaseReachable
+              ? `${storageHealth.storage} Persistent Storage`
+              : 'Database connection unavailable'}
+          </span>
         </div>
+        <h2 className="font-display text-2xl font-bold text-slate-50">
+          Review History
+        </h2>
+        <p className="text-sm text-slate-400">
+          {storageHealth?.databaseReachable
+            ? `Persistent deterministic AST analysis runs and linked Gemini AI explanations saved in ${storageHealth.storage}.`
+            : 'Database storage status is currently unavailable.'}
+        </p>
+      </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button
@@ -472,7 +478,7 @@ useEffect(() => {
                   <td colSpan={8} className="py-10 text-center text-sm text-slate-400">
                     <span className="inline-flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" aria-hidden="true" />
-                      <span>Loading persistent reviews from SQLite...</span>
+                     <span>Loading persistent review history...</span>
                     </span>
                   </td>
                 </tr>
@@ -493,7 +499,7 @@ useEffect(() => {
                     <div className="text-xs text-slate-400">
                       {hasActiveFilters
                         ? 'Adjust or reset your filename, date, or severity filters.'
-                        : 'Run a Python AST scan in Code Review to persist your first SQLite record.'}
+                        : 'Run a Python AST scan in Code Review to save your first review record.'}
                     </div>
                   </td>
                 </tr>
