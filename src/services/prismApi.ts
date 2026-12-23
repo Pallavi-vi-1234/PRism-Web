@@ -158,7 +158,7 @@ export async function fetchBackendHealth(): Promise<BackendHealth> {
           ? data.aiTimeoutMs
           : undefined,
       persistenceReady: Boolean(data.persistenceReady),
-      storage: data.storage || 'SQLite',
+      storage: data.storage || 'unavailable',
       githubOAuthConfigured: Boolean(data.githubOAuthConfigured),
     };
   } catch {
