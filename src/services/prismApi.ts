@@ -52,7 +52,10 @@ export interface BackendHealth {
   aiModel?: string;
   aiTimeoutMs?: number;
   persistenceReady?: boolean;
-  storage?: string;
+  storage?: 'PostgreSQL' | 'SQLite' | 'unavailable';
+  databaseReachable?: boolean;
+  storageMode?: string;
+  ephemeralStorageWarning?: boolean;
   githubOAuthConfigured?: boolean;
 }
 
