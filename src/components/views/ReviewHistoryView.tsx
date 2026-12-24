@@ -58,10 +58,10 @@ export const ReviewHistoryView: React.FC<ReviewHistoryViewProps> = ({
   >('all');
 
   const [reviews, setReviews] = useState<SavedReviewSummary[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [manualReloadCount, setManualReloadCount] = useState(0);
-
+const [storageHealth, setStorageHealth] = useState<BackendHealth | null>(null);
+const [loading, setLoading] = useState<boolean>(true);
+const [error, setError] = useState<string | null>(null);
+const [manualReloadCount, setManualReloadCount] = useState(0);
   // Comparison state
   const [baselineId, setBaselineId] = useState<string>('');
   const [targetId, setTargetId] = useState<string>('');
