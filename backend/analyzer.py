@@ -32,6 +32,7 @@ DEFAULT_SEVERITIES: Dict[str, Severity] = {
     "REL-PY-011": "medium",
     "REL-PY-012": "medium",
     "PERF-SQL-020": "medium",
+    "REL-SQL-014": "critical",
     "STYLE-GEN-030": "low",
     "STYLE-GEN-031": "low",
 }
