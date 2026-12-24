@@ -132,7 +132,7 @@ export function getApiEndpoints() {
 export async function fetchBackendHealth(): Promise<BackendHealth> {
   const { healthEndpoint } = getApiEndpoints();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3000);
+  const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
     const res = await fetch(healthEndpoint, { signal: controller.signal });
