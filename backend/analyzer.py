@@ -502,10 +502,8 @@ def _cli_main() -> int:
         language = payload.get("language", "python")
 
         if language == "sql":
-            sys.modules.setdefault("backend.analyzer", sys.modules[__name__])
-
-            from backend.sql_analyzer import analyze_sql_source
-
+            sys.modules.setdefault("analyzer", sys.modules[__name__])
+            from sql_analyzer import analyze_sql_source
             result = analyze_sql_source(
                 code=payload.get("code", ""),
                 file_name=payload.get("file_name", "untitled.sql"),
