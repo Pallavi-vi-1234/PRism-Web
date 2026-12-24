@@ -24,7 +24,9 @@ import {
 } from '../../types';
 import {
   compareReviewsWithBackend,
+  fetchBackendHealth,
   fetchReviewHistory,
+  BackendHealth,
   ReviewHistoryFilters,
 } from '../../services/prismApi';
 import { SeverityIndicator, StatusLabel } from '../SeverityIndicator';
