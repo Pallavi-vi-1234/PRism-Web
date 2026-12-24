@@ -165,6 +165,16 @@ export const INITIAL_RULES: RuleDefinition[] = [
     description: 'Identifies high-risk variable assignments containing static secret keys or tokens.',
     enabled: true,
     triggersLast30d: 31,
+   },
+  {
+    id: 'SEC-PY-006',
+    name: 'Unsafe Deserialization (Pickle / YAML)',
+    category: 'Security',
+    severity: 'high',
+    languages: ['python'],
+    description: 'Detects unsafe pickle deserialization and yaml.load() without SafeLoader.',
+    enabled: true,
+    triggersLast30d: 0,
   },
   {
     id: 'SEC-TS-005',
