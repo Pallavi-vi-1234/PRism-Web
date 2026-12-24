@@ -61,11 +61,43 @@ export function App() {
     fetchBackendHealth().then(setBackendHealth);
   }, []);
 
-  // Shared Rule Engine state
-  const [rules, setRules] = useState<RuleDefinition[]>(INITIAL_RULES);
-  const [enabledRuleIds, setEnabledRuleIds] = useState<string[]>(() =>
-    INITIAL_RULES.filter((r) => r.enabled).map((r) => r.id)
+    // Shared Rule Engine state
+  const savedRuleSettings = (() => {
+    try {
+      const saved = localStorage.getItem('prism-rule-settings');
+      if (!saved) return null;
+
+      const parsed = JSON.parse(saved);
+
+      if (
+        !Array.isArray(parsed.rules) ||
+        !Array.isArray(parsed.enabledRuleIds)
+      ) {
+        return null;
+      }
+
+      return parsed;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [rules, setRules] = useState<RuleDefinition[]>(
+    () => savedRuleSettings?.rules ?? INITIAL_RULES
   );
+
+  const [enabledRuleIds, setEnabledRuleIds] = useState<string[]>(
+    () =>
+      savedRuleSettings?.enabledRuleIds ??
+      INITIAL_RULES.filter((r) => r.enabled).map((r) => r.id)
+  );
+
+  useEffect(() => {
+    localStorage.setItem(
+      'prism-rule-settings',
+      JSON.stringify({ rules, enabledRuleIds })
+    );
+  }, [rules, enabledRuleIds]);
 
   // Code Review editor & shared latest result state
   const defaultPythonPreset = CODE_PRESETS[0];
