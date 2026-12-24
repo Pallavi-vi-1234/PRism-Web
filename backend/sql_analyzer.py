@@ -1,3 +1,4 @@
+
 import time
 import uuid
 from datetime import datetime, timezone
@@ -32,7 +33,8 @@ def analyze_sql_source(
         )
 
     try:
-       statements = sqlglot.parse(code, locations=True)
+        statements = sqlglot.parse(code)
+        tokens = sqlglot.Tokenizer().tokenize(code)
     except sqlglot.errors.ParseError as exc:
         raise AnalysisError(
             code="SYNTAX_ERROR",
@@ -47,17 +49,28 @@ def analyze_sql_source(
     findings: List[Dict] = []
     source_lines = code.splitlines()
 
+    delete_positions = [
+        (token.line, token.col)
+        for token in tokens
+        if token.token_type.name == "DELETE"
+    ]
+    delete_index = 0
+
     if enabled is None or rule_id in enabled:
         for statement in statements:
             if not isinstance(statement, exp.Delete):
                 continue
 
-            # SQLGlot represents an unguarded DELETE with no WHERE clause.
+            line, column = (
+                delete_positions[delete_index]
+                if delete_index < len(delete_positions)
+                else (1, 1)
+            )
+            delete_index += 1
+
             if statement.args.get("where") is not None:
                 continue
 
-            line = statement.meta.get("line", 1)
-            column = statement.meta.get("col", 1)
             severity = overrides.get(rule_id, "critical")
 
             line_content = (
