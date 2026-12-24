@@ -135,6 +135,7 @@ useEffect(() => {
     cancelled = true;
   };
 }, []);
+  console.log('PRism storage health:', storageHealth);
   const hasActiveFilters =
     Boolean(search.trim()) ||
     Boolean(fileNameFilter.trim()) ||
