@@ -13,8 +13,16 @@ FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 ca-certificates \
+  && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
   && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/prism-venv
+
+ENV PATH="/opt/prism-venv/bin:$PATH"
+
+COPY backend/requirements.txt ./backend/requirements.txt
+
+RUN pip install --no-cache-dir -r backend/requirements.txt
 
 RUN groupadd --system prism \
   && useradd --system --gid prism --create-home prism \
