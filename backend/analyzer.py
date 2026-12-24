@@ -499,16 +499,32 @@ def _cli_main() -> int:
         return 0
 
     try:
-        result = analyze_python_source(
-            code=payload.get("code", ""),
-            language=payload.get("language", "python"),
-            file_name=payload.get("file_name", "untitled.py"),
-            enabled_rule_ids=payload.get("enabled_rule_ids"),
-            rule_severities=payload.get("rule_severities"),
-            engine_label="Python 3.11 AST Engine",
-            source_label="Python 3.11 AST Engine",
-        )
+        language = payload.get("language", "python")
+
+        if language == "sql":
+            sys.modules.setdefault("backend.analyzer", sys.modules[__name__])
+
+            from backend.sql_analyzer import analyze_sql_source
+
+            result = analyze_sql_source(
+                code=payload.get("code", ""),
+                file_name=payload.get("file_name", "untitled.sql"),
+                enabled_rule_ids=payload.get("enabled_rule_ids"),
+                rule_severities=payload.get("rule_severities"),
+            )
+        else:
+            result = analyze_python_source(
+                code=payload.get("code", ""),
+                language=language,
+                file_name=payload.get("file_name", "untitled.py"),
+                enabled_rule_ids=payload.get("enabled_rule_ids"),
+                rule_severities=payload.get("rule_severities"),
+                engine_label="Python 3.11 AST Engine",
+                source_label="Python 3.11 AST Engine",
+            )
+
         sys.stdout.write(json.dumps({"ok": True, "data": result}))
+
     except AnalysisError as exc:
         sys.stdout.write(
             json.dumps(
@@ -524,6 +540,7 @@ def _cli_main() -> int:
                 }
             )
         )
+
     return 0
 
 
