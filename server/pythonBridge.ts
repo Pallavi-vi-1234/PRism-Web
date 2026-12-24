@@ -284,6 +284,7 @@ export async function executePythonAnalysisBridge(
     return { ok: true, data: result.data };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown analyzer error';
+    console.error('[PRism Python Bridge Error]', message);
     if (message === 'ANALYSIS_TIMEOUT') {
       return {
         ok: false,
