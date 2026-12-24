@@ -32,7 +32,7 @@ def analyze_sql_source(
         )
 
     try:
-        statements = sqlglot.parse(code)
+       statements = sqlglot.parse(code, locations=True)
     except sqlglot.errors.ParseError as exc:
         raise AnalysisError(
             code="SYNTAX_ERROR",
