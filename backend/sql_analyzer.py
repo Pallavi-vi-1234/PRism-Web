@@ -6,7 +6,7 @@ from typing import Dict, List, Optional
 import sqlglot
 from sqlglot import exp
 
-from backend.analyzer import AnalysisError, SEVERITY_PENALTY
+from analyzer import AnalysisError, SEVERITY_PENALTY
 
 
 def analyze_sql_source(
