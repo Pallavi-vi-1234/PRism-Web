@@ -644,7 +644,7 @@ export const CodeReviewView: React.FC<CodeReviewViewProps> = ({
                     <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>
                      {apiResult.code === 'SYNTAX_ERROR'
-  ? language === 'sql'
+  ? apiResult.message.toLowerCase().startsWith('sql syntax error:')
     ? 'SQL Syntax Error'
     : 'Python Syntax Error'
   : apiResult.code === 'UNSUPPORTED_LANGUAGE'
