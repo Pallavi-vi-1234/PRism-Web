@@ -130,7 +130,7 @@ export function registerDeveloperApiRoutes(
     if (!reviewStore) {
       res.status(503).json({
         code: 'DATABASE_UNAVAILABLE',
-        message: 'Persistent SQLite storage is unavailable.',
+       message: 'Persistent database storage is unavailable.',
       });
       return null;
     }
