@@ -69,7 +69,7 @@ const AVAILABLE_WEBHOOK_EVENTS: Array<{
   {
     id: 'review.completed',
     label: 'review.completed',
-    description: 'Emitted when a standalone code analysis run completes and persists to SQLite.',
+    description: 'Emitted when a standalone code analysis run completes and is saved to persistent storage.',
   },
   {
     id: 'pull_request.review.completed',
