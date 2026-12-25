@@ -742,7 +742,7 @@ export const CodeReviewView: React.FC<CodeReviewViewProps> = ({
                     <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto" aria-hidden="true" />
                     <p className="text-sm font-medium text-slate-100">
                       {severityFilter === 'all'
-                        ? 'No issues detected by Python 3.11 AST Engine'
+                      ? `No issues detected by ${language === 'sql' ? 'SQLGlot Engine' : 'Python 3.11 AST Engine'}`
                         : `No ${severityFilter} issues in this scan`}
                     </p>
                     <p className="text-xs text-slate-400">
