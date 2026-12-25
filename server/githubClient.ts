@@ -2723,7 +2723,7 @@ export async function analyzePullRequestFiles(opts: {
   try {
     await opts.store.updatePullRequestAiSummary(response.prReviewId, aiSummaryOutcome);
   } catch {
-    // Non-fatal: deterministic PR review & per-file SQLite records remain committed
+    // Non-fatal: deterministic PR review and per-file records remain committed
   }
 
   let readinessAiOutcome: PullRequestReadinessAiOutcome;
