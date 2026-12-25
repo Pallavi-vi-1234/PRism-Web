@@ -643,13 +643,15 @@ export const CodeReviewView: React.FC<CodeReviewViewProps> = ({
                   <div className="flex items-center gap-2 text-rose-400 font-display font-semibold text-base">
                     <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>
-                      {apiResult.code === 'SYNTAX_ERROR'
-                        ? 'Python Syntax Error'
-                        : apiResult.code === 'UNSUPPORTED_LANGUAGE'
-                          ? 'Language Not Supported by Python AST Engine'
-                          : apiResult.code === 'EMPTY_INPUT'
-                            ? 'Empty Code Buffer'
-                            : 'Analysis Request Failed'}
+                     {apiResult.code === 'SYNTAX_ERROR'
+  ? language === 'sql'
+    ? 'SQL Syntax Error'
+    : 'Python Syntax Error'
+  : apiResult.code === 'UNSUPPORTED_LANGUAGE'
+    ? 'Language Not Supported'
+    : apiResult.code === 'EMPTY_INPUT'
+      ? 'Empty Code Buffer'
+      : 'Analysis Request Failed'}
                     </span>
                   </div>
 
