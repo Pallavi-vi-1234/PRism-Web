@@ -132,7 +132,7 @@ export const PullRequestReviewSummaryCard: React.FC<PullRequestReviewSummaryCard
             </span>
             {analysisResult.persisted && (
               <span className="px-2 py-0.5 rounded bg-[#38BDF8]/15 border border-[#38BDF8]/35 text-[10px] font-mono text-[#38BDF8]">
-                SAVED TO SQLITE
+                SAVED TO PERSISTENT HISTORY
               </span>
             )}
           </div>
@@ -243,7 +243,7 @@ export const PullRequestReviewSummaryCard: React.FC<PullRequestReviewSummaryCard
               )}
             </div>
             <span className="block text-slate-300">
-              Deterministic Python AST findings, differential comparison results, and SQLite review history remain complete.
+              Deterministic Python AST findings, differential comparison results, and persistent review history remain complete.
             </span>
           </div>
         </div>
