@@ -2795,7 +2795,7 @@ export const GitHubIntegrationView: React.FC<GitHubIntegrationViewProps> = ({
                                 Analysis Complete · Score {githubAnalysisRun.qualityScore}/100
                               </span>
                               <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
-                                SAVED TO SQLITE HISTORY
+                               SAVED TO PERSISTENT HISTORY
                               </span>
                             </div>
                             <p className="text-[11px] font-mono text-slate-400">
