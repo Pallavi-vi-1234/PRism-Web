@@ -475,7 +475,7 @@ export const PullRequestMergeReadinessPanel: React.FC<PullRequestMergeReadinessP
           >
             AI readiness recommendations were not requested yet. Deterministic status (
             <span className="font-mono text-slate-200">{assessment.status}</span>) and risk score (
-            <span className="font-mono text-slate-200">{assessment.riskScore}/100</span>) are already complete and saved in SQLite.
+           <span className="font-mono text-slate-200">{assessment.riskScore}/100</span>) are already complete and saved in persistent storage.
           </div>
         ) : aiOutcome.status === 'insufficient-evidence' ? (
           <div
