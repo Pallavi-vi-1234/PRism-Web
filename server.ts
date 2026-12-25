@@ -124,7 +124,7 @@ async function startServer() {
   // Phase 8: Secure Developer API Keys, Scoped External REST API & Signed Webhooks
   registerDeveloperApiRoutes(app, reviewStore);
 
-  // Phase 7: Organization-Level Security & Code Quality Insights (Read-Only SQLite Aggregation)
+  // Phase 7: Organization-Level Security & Code Quality Insights (Read-Only Database Aggregation)
   registerOrganizationInsightsRoutes(app, reviewStore);
 
   app.post('/api/v1/reviews/analyze', async (req: Request, res: Response) => {
