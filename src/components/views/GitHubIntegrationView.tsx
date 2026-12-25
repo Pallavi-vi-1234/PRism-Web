@@ -2889,7 +2889,7 @@ export const GitHubIntegrationView: React.FC<GitHubIntegrationViewProps> = ({
       <div className="bg-[#0F172A] border border-[#1E293B] rounded-xl p-4 flex items-start gap-3">
         <GitBranch className="h-4 w-4 text-[#6366F1] shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-xs text-slate-400 leading-relaxed">
-          <strong className="text-slate-200">Strict Read-Only Boundary:</strong> PRism supports read-only GitHub App repository browsing, commit-pinned file inspection, pull request diff review, deterministic Python 3.11 AST analysis, base-vs-head differential comparison, Gemini explanations, and SQLite provenance history—with zero write permissions, inline PR comments, commits, approvals, or auto-merge actions.
+          <strong className="text-slate-200">Strict Read-Only Boundary:</strong> PRism supports read-only GitHub App repository browsing, commit-pinned file inspection, pull request diff review, deterministic Python 3.11 AST analysis, base-vs-head differential comparison, Gemini explanations and persistent review history—with zero write permissions, inline PR comments, commits, approvals, or auto-merge actions.
         </p>
       </div>
     </div>
