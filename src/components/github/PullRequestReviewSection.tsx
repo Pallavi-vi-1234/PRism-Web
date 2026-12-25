@@ -1515,7 +1515,7 @@ export const PullRequestReviewSection: React.FC<PullRequestReviewSectionProps> =
                         <div>
                           <span className="font-semibold">
                             {matchingSavedReviews.length} previously saved file review
-                            {matchingSavedReviews.length === 1 ? '' : 's'} found in SQLite
+                            {matchingSavedReviews.length === 1 ? '' : 's'} found in saved history
                           </span>{' '}
                           for PR #{selectedPr.number} at head{' '}
                           <code className="font-mono text-[#38BDF8]">
