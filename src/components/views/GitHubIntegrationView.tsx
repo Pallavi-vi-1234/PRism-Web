@@ -1537,7 +1537,7 @@ export const GitHubIntegrationView: React.FC<GitHubIntegrationViewProps> = ({
               <p className="text-xs text-slate-400 leading-relaxed">
                 {status?.authErrorMessage
                   ? status.authErrorMessage
-                  : 'Tokens are never stored in browser localStorage or sessionStorage. Once authorized, PRism encrypts GitHub tokens server-side using AES-256-GCM (GITHUB_TOKEN_SECRET) and stores them in SQLite.'}
+                 : 'Tokens are never stored in browser localStorage or sessionStorage. Once authorized, PRism encrypts GitHub tokens server-side using AES-256-GCM (GITHUB_TOKEN_SECRET) and stores them in the configured database.'}
               </p>
               <div className="pt-1 flex flex-wrap items-center gap-2.5">
                 <button
