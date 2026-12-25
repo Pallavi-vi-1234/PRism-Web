@@ -323,7 +323,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Recent Persistent Reviews Table (SQLite) */}
+     {/* Recent Persistent Reviews Table */}
       <div className="bg-[#0F172A] border border-[#1E293B] rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-[#1E293B] flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -334,11 +334,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </h3>
             </div>
             <p className="text-xs text-slate-400">
-              SQLite Persistent · Saved AST scans &amp; linked AI explanations (distinct from DEMO DATA KPIs above)
+             Persistent Database · Saved AST scans & linked AI explanations (distinct from DEMO DATA KPIs above)
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-[#38BDF8]">SQLite Persistent</span>
+            <span className="font-mono text-xs text-[#38BDF8]">Persistent Storage</span>
             <button
               type="button"
               onClick={onOpenReviewHistory}
@@ -367,13 +367,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {savedReviewsLoading ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-xs text-slate-400">
-                    Loading persistent SQLite reviews...
+                  Loading persistent reviews...
                   </td>
                 </tr>
               ) : savedReviews.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 px-4 text-center text-xs text-slate-400">
-                    No persistent code reviews saved yet. Run an analysis in Code Review to create your first SQLite record.
+                   No persistent code reviews saved yet. Run an analysis in Code Review to create your first saved review.
                   </td>
                 </tr>
               ) : (
