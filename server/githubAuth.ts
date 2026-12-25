@@ -1298,7 +1298,7 @@ export function registerGitHubAuthRoutes(
     if (!reviewStore) {
       res.status(503).json({
         code: 'DATABASE_UNAVAILABLE',
-        message: 'Persistent SQLite storage is unavailable for GitHub sessions.',
+        message: 'Persistent database storage is unavailable for GitHub sessions.',
       });
       return;
     }
@@ -1373,7 +1373,7 @@ export function registerGitHubAuthRoutes(
               ok: false,
               openerOrigin: null,
               code: 'DATABASE_UNAVAILABLE',
-              message: 'Persistent SQLite storage is unavailable.',
+             message: 'Persistent database storage is unavailable.',
             })
           );
         return;
