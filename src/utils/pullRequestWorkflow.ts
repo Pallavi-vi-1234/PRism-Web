@@ -272,10 +272,10 @@ export function getGeminiErrorDisplayMeta(
         ? `Gemini Request Canceled${modelNote}`
         : `Gemini Request Timed Out${modelNote}`,
       detail: safeDetail,
-      hint: isCanceled
-        ? 'The AI explanation request was canceled before completion. Deterministic AST findings and SQLite history remain complete.'
-        : 'The upstream Gemini request exceeded the configured timeout budget. Deterministic AST findings and SQLite history remain complete.',
-      tone: 'amber',
+     hint: isCanceled
+  ? 'The AI explanation request was canceled before completion. Deterministic AST findings and persistent review history remain complete.'
+  : 'The upstream Gemini request exceeded the configured timeout budget. Deterministic AST findings and persistent review history remain complete.',
+tone: 'amber',
     };
   }
 
