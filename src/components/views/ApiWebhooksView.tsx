@@ -664,7 +664,7 @@ export const ApiWebhooksView: React.FC = () => {
 
             {keysLoading ? (
               <div className="px-5 py-8 text-center text-xs text-slate-400">
-                Loading issued API keys from SQLite...
+               Loading issued API keys from persistent storage...
               </div>
             ) : keys.length === 0 ? (
               <div className="px-5 py-8 text-center space-y-1">
@@ -1369,7 +1369,7 @@ function verifyPrismWebhook(rawBody, sigHeader, secret) {
                   ['403', 'INSUFFICIENT_SCOPE / ORIGIN_NOT_ALLOWED', 'API key lacks the scope required for the requested resource.'],
                   ['404', 'REVIEW_NOT_FOUND / PR_REVIEW_NOT_FOUND', 'Requested review, differential run, or readiness assessment does not exist.'],
                   ['429', 'RATE_LIMIT_EXCEEDED', 'Per-key request budget exhausted; honor Retry-After header.'],
-                  ['503', 'DATABASE_UNAVAILABLE', 'SQLite persistence store could not be reached.'],
+                  ['503', 'DATABASE_UNAVAILABLE', 'Persistent database storage could not be reached.'],
                 ].map(([status, code, desc]) => (
                   <div key={status} className="px-3.5 py-2.5 flex items-start gap-3">
                     <span className="font-mono font-semibold text-amber-300 shrink-0">{status}</span>
