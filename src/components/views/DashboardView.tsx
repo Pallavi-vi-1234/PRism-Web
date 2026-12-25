@@ -50,13 +50,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <div className="text-xs font-mono text-[#38BDF8]">
-            DEMO DATA Benchmarks · Real reviews stored in SQLite
+           DEMO DATA Benchmarks · Real reviews stored in persistent database
           </div>
           <h2 className="font-display text-2xl font-bold text-slate-50">
             Dashboard Overview
           </h2>
           <p className="text-sm text-slate-400">
-            Workspace benchmark charts (DEMO DATA) alongside real persistent reviews from SQLite.
+           Workspace benchmark charts (DEMO DATA) alongside real persistent reviews from the configured database.
           </p>
         </div>
 
