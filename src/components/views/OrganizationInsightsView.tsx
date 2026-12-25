@@ -644,7 +644,7 @@ export const OrganizationInsightsView: React.FC<OrganizationInsightsViewProps> =
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-mono text-[#38BDF8]">
             <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>SQLite Persisted Telemetry · Strictly Read-Only GitHub Provenance</span>
+            <span>Persisted Telemetry · Strictly Read-Only GitHub Provenance</span>
           </div>
           <h2 className="font-display text-2xl font-bold text-slate-50">
             Organization Security &amp; Code Quality Insights
