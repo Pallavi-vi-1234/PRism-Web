@@ -2117,7 +2117,7 @@ export async function fetchOrganizationInsights(
         code: body?.code || 'ORGANIZATION_INSIGHTS_FETCH_FAILED',
         message:
           body?.message ||
-          `Failed to load organization insights from SQLite (HTTP ${res.status}).`,
+         `Failed to load organization insights from persistent storage (HTTP ${res.status}).`,
       };
     }
 
