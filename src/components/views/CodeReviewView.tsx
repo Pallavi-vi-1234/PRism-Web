@@ -576,7 +576,7 @@ export const CodeReviewView: React.FC<CodeReviewViewProps> = ({
 
                 {code !== liveAnalysis.code && (
                   <div className="text-xs text-amber-300 font-medium">
-                    Editor modified — click Analyze Code to re-run Python AST checks.
+                   {`Editor modified — click Analyze Code to re-run ${language === 'sql' ? 'SQL' : 'Python AST'} checks.`}
                   </div>
                 )}
 
