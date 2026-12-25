@@ -44,69 +44,143 @@ def analyze_sql_source(
 
     enabled = set(enabled_rule_ids) if enabled_rule_ids is not None else None
     overrides = rule_severities or {}
-    rule_id = "REL-SQL-014"
+
+    DELETE_RULE_ID = "REL-SQL-014"
+    SELECT_STAR_RULE_ID = "PERF-SQL-020"
 
     findings: List[Dict] = []
     source_lines = code.splitlines()
 
-    delete_positions = [
-        (token.line, token.col)
-        for token in tokens
-        if token.token_type.name == "DELETE"
-    ]
-    delete_index = 0
+    # Find keyword positions in token order.
+    token_index = 0
 
-    if enabled is None or rule_id in enabled:
-        for statement in statements:
-            if not isinstance(statement, exp.Delete):
-                continue
+    def find_next_keyword(keyword: str):
+        nonlocal token_index
 
-            line, column = (
-                delete_positions[delete_index]
-                if delete_index < len(delete_positions)
-                else (1, 1)
-            )
-            delete_index += 1
+        while token_index < len(tokens):
+            token = tokens[token_index]
+            token_index += 1
 
-            if statement.args.get("where") is not None:
-                continue
+            if token.token_type.name == keyword:
+                return token
 
-            severity = overrides.get(rule_id, "critical")
+        return None
 
-            line_content = (
-                source_lines[line - 1].strip()
-                if 1 <= line <= len(source_lines)
-                else code.strip()
-            )
+    def get_line_content(line: int) -> str:
+        if 1 <= line <= len(source_lines):
+            return source_lines[line - 1].strip()
+        return code.strip()
 
-            findings.append({
-                "id": f"sql-{len(findings) + 1}",
-                "ruleId": rule_id,
-                "title": "Unguarded DELETE Without WHERE Clause",
-                "severity": severity,
-                "category": "Reliability",
-                "line": line,
-                "column": column,
-                "lineContent": line_content,
-                "description": (
-                    "DELETE statement has no WHERE clause and may remove "
-                    "every row from the target table."
-                ),
-                "recommendation": (
-                    "Add a restrictive WHERE clause and verify the target "
-                    "rows before executing the DELETE statement."
-                ),
-                "suggestedFix": "DELETE FROM users WHERE id = ?;",
-            })
+    def has_star_projection(select_statement: exp.Select) -> bool:
+        for projection in select_statement.expressions:
+            current = projection
+
+            # Ignore wrappers such as aliases and parentheses.
+            while isinstance(current, (exp.Alias, exp.Paren)):
+                current = current.this
+
+            # SELECT *
+            if isinstance(current, exp.Star):
+                return True
+
+            # SELECT table.*
+            if (
+                isinstance(current, exp.Column)
+                and isinstance(current.this, exp.Star)
+            ):
+                return True
+
+        return False
+
+    for statement in statements:
+
+        # Rule 1: DELETE without WHERE
+        if isinstance(statement, exp.Delete):
+            delete_token = find_next_keyword("DELETE")
+
+            if (
+                (enabled is None or DELETE_RULE_ID in enabled)
+                and statement.args.get("where") is None
+            ):
+                line = delete_token.line if delete_token else 1
+                column = delete_token.col if delete_token else 1
+
+                severity = overrides.get(
+                    DELETE_RULE_ID,
+                    "critical",
+                )
+
+                findings.append({
+                    "id": f"sql-{len(findings) + 1}",
+                    "ruleId": DELETE_RULE_ID,
+                    "title": "Unguarded DELETE Without WHERE Clause",
+                    "severity": severity,
+                    "category": "Reliability",
+                    "line": line,
+                    "column": column,
+                    "lineContent": get_line_content(line),
+                    "description": (
+                        "DELETE statement has no WHERE clause and may remove "
+                        "every row from the target table."
+                    ),
+                    "recommendation": (
+                        "Add a restrictive WHERE clause and verify the target "
+                        "rows before executing the DELETE statement."
+                    ),
+                    "suggestedFix": "DELETE FROM users WHERE id = ?;",
+                })
+
+        # Rule 2: SELECT *
+        elif isinstance(statement, exp.Select):
+            select_token = find_next_keyword("SELECT")
+
+            if (
+                (enabled is None or SELECT_STAR_RULE_ID in enabled)
+                and has_star_projection(statement)
+            ):
+                line = select_token.line if select_token else 1
+                column = select_token.col if select_token else 1
+
+                severity = overrides.get(
+                    SELECT_STAR_RULE_ID,
+                    "medium",
+                )
+
+                findings.append({
+                    "id": f"sql-{len(findings) + 1}",
+                    "ruleId": SELECT_STAR_RULE_ID,
+                    "title": "Unbounded SELECT * Projection",
+                    "severity": severity,
+                    "category": "Performance",
+                    "line": line,
+                    "column": column,
+                    "lineContent": get_line_content(line),
+                    "description": (
+                        "SELECT * retrieves every column and can increase "
+                        "I/O and create unnecessary schema coupling."
+                    ),
+                    "recommendation": (
+                        "Select only the columns required by the query."
+                    ),
+                    "suggestedFix": "SELECT id, name FROM users;",
+                })
 
     penalty = sum(
         SEVERITY_PENALTY.get(item["severity"], 5)
         for item in findings
     )
+
     quality_score = max(0, 100 - penalty)
 
-    has_critical = any(item["severity"] == "critical" for item in findings)
-    has_high = any(item["severity"] == "high" for item in findings)
+    has_critical = any(
+        item["severity"] == "critical"
+        for item in findings
+    )
+
+    has_high = any(
+        item["severity"] == "high"
+        for item in findings
+    )
 
     if has_critical:
         status = "blocked"
