@@ -699,7 +699,7 @@ export const CodeReviewView: React.FC<CodeReviewViewProps> = ({
                     Code Editor is Empty
                   </h4>
                   <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
-                    Paste Python code into the editor or click Load Demo Python, then click Analyze Code.
+                    Paste your code into the editor, then click Analyze Code.
                   </p>
                 </div>
                 <button
