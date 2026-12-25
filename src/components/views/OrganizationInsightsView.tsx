@@ -864,7 +864,7 @@ export const OrganizationInsightsView: React.FC<OrganizationInsightsViewProps> =
             ))}
           </div>
           <div className="h-64 bg-[#0F172A] border border-[#1E293B] rounded-xl p-5 flex items-center justify-center text-xs font-mono text-slate-400">
-            Aggregating persisted SQLite security and quality telemetry...
+           Aggregating persisted security and quality telemetry...
           </div>
         </div>
       )}
@@ -882,14 +882,14 @@ export const OrganizationInsightsView: React.FC<OrganizationInsightsViewProps> =
             <h3 className="font-display text-lg font-semibold text-slate-100">
               No Persisted Pull Request Reviews Yet
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Organization Insights aggregates verified data from SQLite pull request reviews without inventing demo numbers. Connect GitHub in read-only mode and analyze a pull request to populate repository security, coverage, differential, and merge readiness metrics.
-            </p>
+           <p className="text-xs text-slate-400 leading-relaxed">
+  Organization Insights aggregates verified data from persistent pull request reviews without inventing demo numbers. Connect GitHub in read-only mode and analyze a pull request to populate repository security, coverage, differential, and merge readiness metrics.
+</p>
             {(overview?.standaloneContext.standaloneGitHubScansCount ?? 0) +
               (overview?.standaloneContext.standaloneLocalScansCount ?? 0) >
               0 && (
               <p className="text-xs font-mono text-slate-300 pt-1">
-                SQLite currently holds{' '}
+               Persistent storage currently holds{' '}
                 {overview?.standaloneContext.standaloneLocalScansCount ?? 0} standalone local scan(s) and{' '}
                 {overview?.standaloneContext.standaloneGitHubScansCount ?? 0} single-file GitHub scan(s), which do not include PR differential or merge readiness metrics.
               </p>
@@ -929,9 +929,9 @@ export const OrganizationInsightsView: React.FC<OrganizationInsightsViewProps> =
             <h3 className="font-display text-lg font-semibold text-slate-100">
               No Pull Request Reviews Match Active Filters
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              SQLite contains {overview?.standaloneContext.totalPersistedPrReviewsInDb} persisted pull request review run(s), but none match the selected repository or UTC date range.
-            </p>
+           <p className="text-xs text-slate-400 leading-relaxed">
+  Persistent storage contains {overview?.standaloneContext.totalPersistedPrReviewsInDb} pull request review run(s), but none match the selected repository or UTC date range.
+</p>
           </div>
           <button
             type="button"
@@ -961,7 +961,7 @@ export const OrganizationInsightsView: React.FC<OrganizationInsightsViewProps> =
                 {overview.analyzedRepositoriesCount}
               </div>
               <div className="text-xs font-mono text-slate-400 tabular-nums">
-                {data.availableRepositories.length} total in SQLite history
+              {data.availableRepositories.length} total in saved history
               </div>
             </div>
 
